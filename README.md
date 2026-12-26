@@ -1,6 +1,6 @@
 # RobustUI
 
-A home screen (launcher) for Android: tiles, notifications as cards, and search. In development.
+A home screen (launcher) for Android: tiles, notifications as cards, and search. Coming to Google Play.
 
 - Page: https://srisurya97.github.io/RobustUI/
 - Privacy policy: https://srisurya97.github.io/RobustUI-Privacy/
