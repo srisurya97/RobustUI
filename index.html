@@ -1,49 +1,163 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>RobustUI</title>
-<meta name="description" content="A home screen for Android: tiles, notifications as cards, and search. Your data stays on the phone.">
+<meta name="description" content="A home screen for Android: tiles, notifications as cards, a dashboard and search, in frost glass. Your data stays on the phone.">
 <meta name="theme-color" content="#000000">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&family=Roboto+Mono&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* RobustBoot's look (docs/design/DESIGN.md): black ground, one accent, light lowercase titles, Roboto */
-:root{color-scheme:dark;--ink:#fff;--t2:#b9b9bd;--card:#121213;--raised:#1e1e21;--edge:#3a3a3d;--accent:#A6B85C}
+/* RobustUI design language: black ground, lime accent, frost glass (regular), lowercase, Roboto */
+:root{color-scheme:dark;--ink:#fff;--t2:rgba(255,255,255,.75);--meta:rgba(255,255,255,.7);--hint:rgba(255,255,255,.4);--edge:rgba(255,255,255,.16);--accent:#A6B85C;--r:26px;--ri:14px;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth}
 body{margin:0;background:#000;color:var(--ink);font:400 17px/1.55 Roboto,system-ui,sans-serif;overflow-x:clip}
 nav,.w{width:min(100% - 40px,1120px);margin-inline:auto}
 h1,h2,h3{font-weight:300;margin:0;letter-spacing:-.01em;text-wrap:balance}
-h1{font-size:clamp(40px,5.6vw,68px);line-height:1.06}h2{font-size:clamp(32px,4vw,46px);line-height:1.1}h3{font-size:27px;line-height:1.2}
-p{margin:0;max-width:58ch;color:var(--t2)}a{color:inherit;text-underline-offset:4px}img{display:block;width:100%;height:auto}
-section{padding-top:clamp(80px,11vw,150px)}
-nav{display:flex;align-items:center;gap:8px 26px;padding-block:22px}nav svg{display:block;height:44px;width:auto}nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}nav a:first-child{margin-right:auto}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:58px;padding:8px 30px;border-radius:20px;border:1px solid var(--edge);background:var(--card);text-decoration:none;font-size:18px;color:var(--ink);font-family:inherit;cursor:pointer;transition:transform .12s}
-.btn:active{transform:scale(.97)}.p{background:var(--accent);border-color:var(--accent);color:#000}
+h1{font-size:clamp(44px,6vw,76px);line-height:1.04}h2{font-size:clamp(32px,4vw,46px);line-height:1.1}h3{font-size:24px;line-height:1.2}
+p{margin:0;max-width:58ch;color:var(--t2)}a{color:inherit;text-underline-offset:4px}
+section{padding-top:clamp(80px,11vw,140px);position:relative}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.hero{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(28px,5vw,72px);align-items:center;padding-top:clamp(12px,3vw,40px)}
-.hero p{font-size:20px;margin-top:24px}.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}.hero .note{font-size:15px;margin-top:20px}
-.phones{display:grid;grid-template-columns:1fr 1fr;gap:18px}.phones>*:last-child{margin-top:56px}
-.ph{border:1px solid #4a4a4e;border-radius:34px;background:#000;padding:16px 8px;overflow:hidden}
-footer{display:flex;flex-wrap:wrap;gap:14px 36px;justify-content:space-between;padding-block:clamp(70px,9vw,120px) 44px;font-size:15px;color:var(--t2)}footer div{display:flex;flex-wrap:wrap;gap:6px 24px}
-@media(max-width:820px){.hero,.lock,ol li{grid-template-columns:minmax(0,1fr)}.three{grid-template-columns:minmax(0,1fr)}.crop{height:300px}.phones{max-width:460px;margin-inline:auto;width:100%}}
-@media(max-width:520px){nav,.w{width:calc(100% - 32px)}nav{gap:18px}nav svg{height:36px}nav .x{display:none}.btn{flex:1 1 auto}.phones{gap:10px}.ph{border-radius:22px;padding:10px 5px}ol li{padding:20px 16px}}
+
+/* the "wallpaper" the glass sits on */
+.wall{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+.wall i{position:absolute;border-radius:50%;filter:blur(60px);opacity:.85}
+.wall .a{width:46vw;height:46vw;left:-8vw;top:6vw;background:#3CA47C}
+.wall .b{width:38vw;height:38vw;right:-6vw;top:-4vw;background:#5A7FC0}
+.wall .c{width:30vw;height:30vw;right:18vw;top:30vw;background:#C26398;opacity:.6}
+.wall .d{width:34vw;height:34vw;left:22vw;top:44vw;background:#A6B85C;opacity:.55}
+.wall.s{inset:-80px -20vw;-webkit-mask:linear-gradient(transparent,#000 25%,#000 75%,transparent);mask:linear-gradient(transparent,#000 25%,#000 75%,transparent)}.wall.s::after{display:none}
+.wall::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 55%,#000 100%)}
+
+/* frost glass, regular: blur 24, saturation 1.8, tint .218, grain .02, rim .32, edge .16 */
+.glass{position:relative;border-radius:var(--r);background:rgba(0,0,0,.218);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);isolation:isolate}
+.glass::before{content:"";position:absolute;inset:0;border-radius:inherit;background:var(--grain);opacity:.02;mix-blend-mode:overlay;z-index:-1;pointer-events:none}
+.glass::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.16) 40%,rgba(255,255,255,.05));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+
+nav{display:flex;align-items:center;gap:8px 26px;padding-block:22px;position:relative;z-index:2}
+nav a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+nav a:first-child{margin-right:auto;font-size:28px;font-weight:300;letter-spacing:.04em}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:56px;padding:8px 28px;border-radius:var(--ri);text-decoration:none;font-size:18px;color:var(--ink);transition:transform .12s cubic-bezier(.2,0,0,1)}
+.btn:active{transform:scale(.96)}
+.btn.on{background:var(--accent);color:#000}
+.btn.on::after{display:none}
+
+.hero{position:relative;padding-block:clamp(30px,6vw,80px) 20px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:clamp(28px,5vw,64px);align-items:center}
+.hero p{font-size:20px;margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.note{font-size:15px;color:var(--meta);margin-top:18px}
+
+/* phone mock: home screen in frost glass */
+.phone{max-width:340px;width:100%;margin-inline:auto;border-radius:40px;padding:14px;border:1px solid rgba(255,255,255,.22);background:rgba(0,0,0,.25);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.scr{border-radius:28px;padding:18px 14px 20px;display:grid;gap:10px;position:relative;overflow:hidden}
+.clock{font-size:52px;font-weight:300;line-height:1;padding:6px 4px 2px}
+.date{font-size:13px;color:var(--meta);padding:0 4px 8px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.t{aspect-ratio:1;border-radius:18px;display:flex;flex-direction:column;justify-content:space-between;padding:10px;font-size:11px;color:var(--meta)}
+.t.w2{grid-column:span 2;aspect-ratio:auto}
+.t b{font-weight:400;font-size:12px;color:var(--ink)}
+.t .ic{width:20px;height:20px;border-radius:6px;border:1.5px solid rgba(255,255,255,.85)}
+.t.unread{box-shadow:inset 0 -2px 0 var(--accent)}
+.t .n{align-self:flex-end;font-size:20px;font-weight:300;color:var(--ink);line-height:1}
+.card{border-radius:20px;padding:12px 14px;display:grid;gap:4px;font-size:13px}
+.card .h{display:flex;gap:8px;align-items:center;color:var(--meta);font-size:11px}
+.card .h span:last-child{margin-left:auto}
+.card .h i{width:14px;height:14px;border-radius:4px;background:#57A6CC;display:block}
+.card .a{display:flex;justify-content:flex-end;gap:6px;margin-top:6px}
+.card .a span{font-size:11px;padding:5px 10px;border-radius:8px;border:1px solid var(--edge);background:rgba(255,255,255,.04)}
+.card .a span.p{border-color:var(--accent);color:var(--accent)}
+
+.lead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:16px;margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.grid .glass{padding:clamp(22px,3vw,30px);display:grid;align-content:start;gap:10px}
+.tag{font-size:13px;color:var(--meta);letter-spacing:.06em}
+.grid .glass.big{grid-column:span 2}
+
+.styles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.sw{border-radius:var(--r);min-height:200px;padding:20px;display:flex;flex-direction:column;justify-content:flex-end;gap:4px;position:relative}
+.sw b{font-weight:400;font-size:20px}.sw span{font-size:13px;color:var(--meta)}
+.sw.clear{background:rgba(166,184,92,.05);border:1px solid rgba(214,222,180,.4);border-bottom-color:rgba(214,222,180,.1)}
+.sw.col{background:#4E7F98}
+.sw.col span{color:rgba(255,255,255,.8)}
+.sw.mono{background:#121213;border:1px solid rgba(255,255,255,.24)}
+.sw.frost .on{position:absolute;top:16px;right:16px;font-size:12px;padding:3px 10px;border-radius:8px;background:var(--accent);color:#000}
+
+footer{display:flex;flex-wrap:wrap;gap:14px 36px;justify-content:space-between;padding-block:clamp(70px,9vw,120px) 44px;font-size:15px;color:var(--meta)}
+footer div{display:flex;flex-wrap:wrap;gap:6px 24px}
+
+@media(max-width:900px){.hero-grid{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.styles{grid-template-columns:repeat(2,minmax(0,1fr))}.wall .a{width:80vw;height:80vw}.wall .b{width:70vw;height:70vw}.wall .c,.wall .d{width:60vw;height:60vw;top:90vw}}
+@media(max-width:560px){nav,.w{width:calc(100% - 32px)}nav a:first-child{font-size:22px}.grid{grid-template-columns:minmax(0,1fr)}.grid .glass.big{grid-column:auto}.btn{flex:1 1 auto}.sw{min-height:150px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.btn{transition:none}}
-nav a:first-child{font-size:28px;font-weight:300;letter-spacing:-.01em}
-.top{padding-top:clamp(20px,5vw,70px)}.top p{font-size:20px;margin-top:24px}
-@media(max-width:520px){nav a:first-child{font-size:21px}}
-.three{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.three div{border:1px solid var(--edge);border-radius:26px;background:var(--card);padding:clamp(22px,3vw,34px)}.three h3{margin-bottom:10px}
-@media(max-width:820px){.three{grid-template-columns:minmax(0,1fr)}}
 </style></head><body>
-<nav aria-label="Main"><a href="#top">RobustUI</a><a class="x" href="/">Robust</a><a href="https://github.com/srisurya97/RobustUI">GitHub</a></nav>
-<main id="top">
-<div class="w top"><h1>a home screen for Android.</h1>
-<p>RobustUI replaces your launcher: tiles on home, your notifications and chats as cards beside it, and search one swipe away.</p>
-<p style="font-size:15px">Coming to Google Play.</p></div>
-<section class="w"><h2 style="margin-bottom:44px">what is in it</h2><div class="three">
-<div><h3>home</h3><p>Tiles with unread counts. Swipe up to search your contacts and files.</p></div>
-<div><h3>feeds</h3><p>Notifications and chats as cards. Reply without leaving the page.</p></div>
-<div><h3>dashboard</h3><p>Wi-Fi, Bluetooth devices and their batteries at a glance.</p></div>
-<div><h3>private</h3><p>No account, no ads, no trackers. What it keeps stays on the phone. <a href="/RobustUI-Privacy/">Privacy policy</a></p></div>
-</div></section></main>
-<footer class="w"><span>Built by srisurya.</span><div><a href="/">Robust</a><a href="https://github.com/srisurya97/RobustUI/issues">report a problem</a></div></footer>
+
+<header class="hero">
+<div class="wall" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>
+<nav aria-label="Main"><a href="#top">RobustUI</a><a href="#features">features</a><a href="https://github.com/srisurya97/RobustUI">GitHub</a></nav>
+<div class="w hero-grid" id="top">
+  <div>
+    <h1>a home screen for Android, in frost glass.</h1>
+    <p>RobustUI replaces your launcher: tiles on home, notifications and chats as cards, a dashboard, and search one swipe away. Every surface is frosted glass over your wallpaper.</p>
+    <div class="row"><a class="btn on glass" href="#features">see what's in it</a><a class="btn glass" href="/RobustUI-Privacy/">privacy policy</a></div>
+    <p class="note">coming to Google Play · Android 12L and up</p>
+  </div>
+  <div class="phone glass" aria-label="RobustUI home screen, drawn">
+    <div class="scr">
+      <div class="clock">9:41</div><div class="date">friday, 26 december</div>
+      <div class="tiles">
+        <div class="t glass unread"><span class="ic"></span><span class="n">3</span></div>
+        <div class="t glass"><span class="ic" style="border-radius:50%"></span><b>phone</b></div>
+        <div class="t glass w2"><b>calendar</b><span>stand-up · 10:00</span></div>
+        <div class="t glass w2"><b>now playing</b><span>Lo-fi beats</span></div>
+        <div class="t glass unread"><span class="ic"></span><span class="n">12</span></div>
+        <div class="t glass"><span class="ic"></span><b>camera</b></div>
+      </div>
+      <div class="card glass">
+        <div class="h"><i></i><span>Messages · Asha</span><span>2m</span></div>
+        <div>reaching in 10, save me a seat</div>
+        <div class="a"><span>mark read</span><span class="p">reply</span></div>
+      </div>
+      <div class="card glass">
+        <div class="h"><span>usually opened now</span></div>
+        <div style="display:flex;gap:8px;margin-top:4px">
+          <span class="t glass" style="width:40px;padding:8px"><span class="ic"></span></span>
+          <span class="t glass" style="width:40px;padding:8px"><span class="ic" style="border-radius:50%"></span></span>
+          <span class="t glass" style="width:40px;padding:8px"><span class="ic"></span></span>
+          <span class="t glass" style="width:40px;padding:8px"><span class="ic"></span></span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+</header>
+
+<main>
+<section class="w" id="features">
+  <div class="wall s" aria-hidden="true"><i class="b" style="left:0;right:auto;top:30%;width:40vw;height:40vw"></i><i class="a" style="left:auto;right:0;top:10%;width:34vw;height:34vw;background:#9E77C4;opacity:.6"></i><i class="d" style="left:30%;top:55%"></i></div>
+  <div class="lead"><h2>what's in it</h2><p style="font-size:15px">swipe from home to reach everything. no app drawer button, no back-stack clutter.</p></div>
+  <div class="grid">
+    <div class="glass big"><span class="tag">home</span><h3>tiles that tell you something</h3><p>Resize and drag tiles, see unread counts, pin Android widgets as tiles. Swipe up to search apps, contacts and files.</p></div>
+    <div class="glass"><span class="tag">feeds</span><h3>notifications as cards</h3><p>Reply, mark read or dismiss right on the card. Sort by time or by app. Feeds also floats over other apps.</p></div>
+    <div class="glass"><span class="tag">dashboard</span><h3>your phone at a glance</h3><p>Wi-Fi, Bluetooth devices and their batteries, brightness with auto, torch, airplane mode, storage.</p></div>
+    <div class="glass big"><span class="tag">dynamic engine</span><h3>the right card at the right time</h3><p>Apps you usually open at this hour, your next meeting with directions, volume while music plays, a finished download, the torch in a dark room. Turn each one on or off.</p></div>
+    <div class="glass"><span class="tag">apps</span><h3>every app, by letter</h3><p>An alphabetical list with a letter grid to jump. Long-press to pin to home.</p></div>
+    <div class="glass"><span class="tag">your look</span><h3>tuned by you</h3><p>Accent from your wallpaper, black or white ground, corners, typefaces, sizes and animation speed. Changes apply at once.</p></div>
+    <div class="glass"><span class="tag">private</span><h3>stays on the phone</h3><p>No account, no ads, no trackers. Optional app lock. <a href="/RobustUI-Privacy/">privacy policy</a></p></div>
+  </div>
+</section>
+
+<section class="w" id="glass">
+  <div class="wall s" aria-hidden="true"><i class="b" style="left:6vw;right:auto;top:30%;width:34vw;height:34vw"></i><i class="c" style="right:10vw;top:35%;opacity:.7"></i></div>
+  <div class="lead"><h2>four surface styles</h2><p style="font-size:15px">every tile, card, button and popup follows the one you pick.</p></div>
+  <div class="styles">
+    <div class="sw glass frost"><span class="on">default</span><b>frost glass</b><span>a frosted pane over your wallpaper, in thin, regular or thick</span></div>
+    <div class="sw clear"><b>clear glass</b><span>see-through, rimmed in your accent</span></div>
+    <div class="sw col"><b>colored</b><span>each surface in its app's colour, calmed</span></div>
+    <div class="sw mono"><b>mono</b><span>one flat neutral with a thin edge</span></div>
+  </div>
+</section>
+</main>
+
+<footer class="w"><span>built by srisurya.</span><div><a href="/RobustUI-Privacy/">privacy</a><a href="https://github.com/srisurya97/RobustUI/issues">report a problem</a></div></footer>
 </body></html>
