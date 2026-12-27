@@ -1,9 +1,0 @@
-RobustUI web page: what changed, newest first.
-Dates are year-month-day.
-
-
-2026-12-26
-----------
-- The first page, laid out like the launcher: home, feeds, apps, dashboard.
-- Its real clock, feeds and dashboard layouts; features in words, real screenshots only.
-- RUi mark as the favicon and home-screen icon, redrawn for small sizes.
