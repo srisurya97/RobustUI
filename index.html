@@ -1,8 +1,14 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>RobustUI</title>
-<meta name="description" content="A home screen for Android: tiles, notifications as cards, a dashboard and search. Your data stays on the phone.">
+<meta name="description" content="A tile home screen for Android 12 and up: tiles, notifications as cards, a dashboard and search. No account, no ads, no trackers.">
 <meta name="theme-color" content="#000000">
+<meta property="og:type" content="website">
+<meta property="og:title" content="RobustUI">
+<meta property="og:description" content="A tile home screen for Android 12 and up: tiles, notifications as cards, a dashboard and search. No account, no ads, no trackers.">
+<meta property="og:url" content="https://srisurya97.github.io/RobustUI/">
+<meta property="og:image" content="https://srisurya97.github.io/RobustUI/apple-touch-icon.png">
+<meta name="twitter:card" content="summary">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
 <link rel="icon" href="favicon-16.png" sizes="16x16" type="image/png">
@@ -10,297 +16,372 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
-/* This page is laid out like the launcher (home in the middle, feeds right, apps left,
-   dashboard above), using the launcher's own layouts. Its content is the website's own:
-   nothing here stands in for a phone's data. Pictures of the app are real screenshots (shots/). */
-:root{color-scheme:dark;--accent:#A6B85C;--ink:255,255,255;--blue:#3B82F6;--gear:#7A7A82;
---r:14px;--rc:20px;--ri:8px;--gap:8px;
---title:56px;--sub:22px;--body:16px;--desc:13px;--expl:11px;--tileHead:17px;
---ease:cubic-bezier(.2,0,0,1);--speed:280ms}
-*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
-html,body{height:100%}
-body{margin:0;background:#000;color:#fff;font:400 var(--body)/1.45 Roboto,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
-a{color:inherit}button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.meta{color:rgba(var(--ink),.7)}.sec{color:rgba(var(--ink),.75)}.hint{color:rgba(var(--ink),.4)}
+/* Follows design/robustui-design-language.md (app repo), with its defaults, and the layout of
+   the other Robust pages (srisurya97.github.io): hero, highlights, more, personalize, FAQ.
+   - ground black, text white; alpha only over surfaces: secondary .75, meta .7, hint .4, divider .15
+   - accent (lime by default) only for primary actions, selection and focus; wordmark brand blue
+   - frost glass, regular, with no wallpaper behind: a translucent tint of the ground, grain .02,
+     rim light .32 bright top-left fading bottom-right, edge .16 at 1px, lift outside only
+   - nested panes flat at .6 density, radius = parent - 12, min 2; cards 22; gaps 8 / 6; targets 44
+   - Roboto (Android's system sans); type scale 56 / 35 / 22 / 16 / 13 / 11; lowercase labels
+   - press .97 over 120ms, no colour wash; rows arrive 260ms decelerate, 35ms apart, max 8
+   Pictures of the app (shots/<name>.webp, 720 wide) are redrawn from real screenshots with sample content; their places stay hidden until one loads. */
+:root{color-scheme:dark;--ground:#000;--ink:255,255,255;--accent:#A6B85C;--on:#fff;--at:#A6B85C;--blue:#3B82F6;--bar:rgba(0,0,0,.78);
+--tint:rgba(0,0,0,.218);--rim:.32;--edge:.16;--r:22px;--ri:10px;--fill:#5d6a2a;--fillOn:#fff;--fillInk:255,255,255;
+--title:56px;--section:35px;--sub:22px;--body:16px;--desc:13px;--expl:11px;
+--cardGap:8px;--btnGap:6px;--dec:cubic-bezier(0,0,0,1);--max:1040px;
+--grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='.02'/%3E%3C/svg%3E")}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--ground);color:rgb(var(--ink));font:400 var(--body)/1.6 Roboto,system-ui,-apple-system,"Segoe UI","Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3{margin:0;text-wrap:balance;font-weight:300}
+.wrap{max-width:var(--max);margin-inline:auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.sec{color:rgba(var(--ink),.75)}.meta{color:rgba(var(--ink),.7)}.hint{color:rgba(var(--ink),.4)}
 
-/* frost glass with no wallpaper behind: a faint lift + the rim light */
-.s{position:relative;border-radius:var(--r);background:rgba(var(--ink),.06);isolation:isolate}
-.s::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(135deg,rgba(255,255,255,.32),rgba(255,255,255,.16) 45%,rgba(255,255,255,.04));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
-.s .s{--r:var(--ri);background:rgba(var(--ink),.06)}
-.press{transition:transform 120ms var(--ease)}.press:active{transform:scale(.96)}
+.surf{position:relative;border-radius:var(--r);background:var(--grain),var(--tint);box-shadow:0 12px 24px -12px rgba(0,0,0,.28);isolation:isolate}
+/* white ground: black text, a white tint */
+:root[data-ground=white]{color-scheme:light;--ground:#fff;--ink:0,0,0;--tint:rgba(255,255,255,.218);--bar:rgba(255,255,255,.8)}
+/* clear glass: accent at .05, rim the accent mixed 55% toward white, .40 at the top to .10 at the bottom */
+:root[data-style=clear] .surf{background:color-mix(in srgb,var(--accent) 5%,transparent)}
+:root[data-style=clear] .surf::before{background:linear-gradient(180deg,color-mix(in srgb,color-mix(in srgb,var(--accent),#fff 55%) 40%,transparent),color-mix(in srgb,color-mix(in srgb,var(--accent),#fff 55%) 10%,transparent))}
+/* colored: a flat, borderless fill, the accent conditioned in OKLCH; on-colour text */
+:root[data-style=colored] .surf{background:var(--fill);--ink:var(--fillInk);color:rgb(var(--ink));box-shadow:none}
+:root[data-style=colored] .surf::before{display:none}
+/* mono: one flat neutral, a thin edge in the text colour (.24 on dark, .16 on light) */
+:root[data-style=mono] .surf{background:#121213;box-shadow:none}
+:root[data-style=mono] .surf::before{background:rgba(var(--ink),.24)}
+:root[data-style=mono][data-ground=white] .surf{background:#fff}
+:root[data-style=mono][data-ground=white] .surf::before{background:rgba(var(--ink),.16)}
+:root[data-style=mono][data-ground=white]{--ground:#F4F4F6}
+.surf::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;pointer-events:none;
+  background:linear-gradient(135deg,rgba(var(--ink),var(--rim)),rgba(var(--ink),var(--edge)) 45%,rgba(var(--ink),.12));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.press{transition:transform 120ms var(--dec)}.press:active{transform:scale(.97)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:var(--ri)}
 
-/* pager */
-.stage{position:fixed;inset:0;touch-action:pan-y}
-.page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;transition:transform var(--speed) var(--ease);scrollbar-width:none}
-.page::-webkit-scrollbar{display:none}
-.col{width:min(100%,520px);margin-inline:auto;padding:calc(env(safe-area-inset-top,0px) + 28px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 110px) max(16px,env(safe-area-inset-left,0px))}
-h1{font-size:var(--title);font-weight:300;margin:4px 0 18px;line-height:1.05;letter-spacing:-.01em}
+.chip{width:28px;height:28px;border-radius:28%;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);display:grid;place-items:center;flex:none}
+.chip i{width:70%;height:70%;border:1.4px solid #fff;display:grid;place-items:center;font:500 7.5px/1 Roboto,system-ui,sans-serif;font-style:normal;color:#fff;letter-spacing:-.02em}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
 
-/* home: clock card (HomeClockHeader) */
-.clock{--r:var(--rc);height:96px;margin-bottom:var(--gap);padding:10px 14px;overflow:hidden;display:block;text-decoration:none}
-.clock canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:inherit;z-index:-1}
-.clock .t{display:flex;align-items:flex-end;gap:4px;font-weight:500;line-height:1.1}
-.clock .t span{font-size:calc(var(--tileHead)*2.4)}.clock .t small{font-size:calc(var(--tileHead)*2.4*.42);color:rgba(var(--ink),.7);margin-bottom:calc(var(--tileHead)*2.4*.16)}
-.clock .d{font-size:calc(var(--tileHead)*.9);color:rgba(var(--ink),.7)}
-/* tile grid: 4 columns, small 1×1, medium 2×2, wide 4×2 */
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--gap);container-type:inline-size}
-.grid>*{aspect-ratio:1}.grid .m{grid-column:span 2;grid-row:span 2}.grid .w{grid-column:span 4;grid-row:span 2;aspect-ratio:2}
-.tile{position:relative;overflow:hidden;text-decoration:none;text-align:left;display:block}
-.tile .ic{position:absolute;top:6px;right:6px;width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.tile.m .ic{width:24px;height:24px;top:8px;right:8px}
-.tile .lb{position:absolute;left:8px;bottom:6px;right:8px;font-size:12px;line-height:1.2}
-.tile.m .lb{font-size:var(--tileHead);left:10px;bottom:8px}
-.tile .n{position:absolute;right:10px;bottom:6px;font-size:30px;font-weight:300;line-height:1}
-.unread::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--accent);border-radius:0 0 var(--r) var(--r);box-shadow:0 0 12px var(--accent)}
-/* RobustUI settings tile face: blue wordmark over a grey gear, RUi chip top-right */
-.rui .gear{position:absolute;right:1.5%;bottom:5%;width:40%;height:40%;fill:var(--gear)}
-.rui .wm{position:absolute;left:3%;bottom:5.5%;font-size:clamp(20px,9.6cqw,46px);font-weight:300;letter-spacing:.02em;color:var(--blue);line-height:1;padding-left:6px}
-.chip{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:28%;background:#000;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);display:grid;place-items:center}
-.chip i{width:68%;height:68%;border:1.2px solid #fff;display:grid;place-items:center;font:500 6.5px/1 Roboto,sans-serif;font-style:normal;color:#fff;letter-spacing:-.02em}
-.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;border-radius:inherit;opacity:0;transition:opacity 600ms}
-.shot img.vis{opacity:1}.shot .lb{z-index:1;text-shadow:0 1px 6px #000}
-.say{margin-top:var(--gap);padding:12px 14px;font-size:var(--desc);display:flex;gap:10px;align-items:center}
-.say .chip{position:static;flex:none}
+.btns{display:flex;flex-wrap:wrap;gap:var(--btnGap)}
+.btn{border-radius:var(--ri);display:inline-flex;align-items:center;gap:8px;min-height:44px;min-width:72px;padding:0 16px;font:500 var(--desc)/1.2 inherit;text-decoration:none;color:inherit;cursor:pointer;border:0;background:none}
+.btn .ic{width:18px;height:18px}
+.btn small{display:block;font-weight:400;font-size:var(--expl);color:rgba(var(--ink),.7)}
+.btn.hc,:root[data-style] .btn.hc{background:var(--accent);color:var(--on)}.btn.hc::before{display:none}.btn.hc .ic{stroke:var(--on)}
+.btn[aria-disabled=true]{cursor:default}.btn[aria-disabled=true]>*{opacity:.4}.btn[aria-disabled=true]:active{transform:none}
+.link{color:var(--at);text-decoration:none;font-weight:500}
+.link:hover{text-decoration:underline}
 
-/* feeds (FeedsScreen): chats / notifications tabs, unread run, cards */
-.tabs{display:flex;gap:6px;margin:-4px 0 14px}
-.tabs button{padding:8px 14px;font-size:var(--desc);border-radius:var(--ri);min-height:36px}
-.tabs button[aria-selected=true]{box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
-.run{font-size:var(--desc);margin:14px 2px 8px}
-.cards{display:grid;gap:10px}
-.card{--r:var(--rc);padding:12px 14px;display:grid;gap:4px;transition:transform var(--speed) var(--ease),opacity var(--speed) var(--ease)}
-.card.gone{transform:translateX(110%);opacity:0}
-.card .hd{display:flex;align-items:center;gap:8px;font-size:var(--expl)}
-.card .hd .chip{position:static;width:18px;height:18px}.card .hd .chip i{font-size:5.5px}
-.card .hd .x{margin-left:auto;width:26px;height:26px;display:grid;place-items:center;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(var(--ink),.22);font-size:13px}
-.card .tt{font-size:var(--body);font-weight:500;margin-top:2px}
-.card p{margin:0;font-size:var(--desc);line-height:1.5}
-.acts{display:flex;justify-content:flex-end;gap:8px;margin-top:6px;flex-wrap:wrap}
-.btn{padding:7px 14px;font-size:var(--desc);border-radius:var(--ri);text-decoration:none;display:inline-flex;align-items:center;min-height:34px}
-.empty{text-align:center;padding:56px 0;font-size:var(--body)}
+/* top bar */
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--ground);z-index:11}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:10;background:var(--bar);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);box-shadow:inset 0 -1px 0 rgba(var(--ink),.12)}
+header .wrap{display:flex;align-items:center;gap:6px;height:60px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;margin-right:auto;min-height:44px}
+.brand b{font-weight:300;font-size:var(--sub);color:var(--blue);letter-spacing:.02em}
+header nav{display:flex;gap:2px}
+header nav a{text-decoration:none;font-size:var(--desc);font-weight:500;padding:0 10px;min-height:44px;display:flex;align-items:center}
+@media(max-width:640px){header nav a.opt{display:none}}
 
-/* feeds right rail (FeedsScreen feedsRightRail): 40 wide, app chips over go-to-top, search, vertical tabs */
-.fcol{display:flex;gap:6px;align-items:flex-start;padding-right:max(6px,env(safe-area-inset-right,0px))}
-.flist{flex:1}
-.rail{position:sticky;top:0;width:40px;flex:none;height:calc(100dvh - env(safe-area-inset-top,0px) - 28px - 110px);padding:4px 0 24px;display:flex;flex-direction:column;align-items:center;gap:8px}
-.rapps{flex:1;width:40px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;padding:3px 0;overflow-y:auto;scrollbar-width:none}
-.rchip{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;position:relative}
-.rchip .chip{position:static;width:26px;height:26px}.rchip .chip i{font-size:7px}
-.rchip.glow{box-shadow:0 0 0 1.5px color-mix(in srgb,var(--accent) 80%,transparent),0 0 12px color-mix(in srgb,var(--accent) 45%,transparent)}
-.rchip.sel{box-shadow:inset 0 0 0 1.5px var(--accent);background:color-mix(in srgb,var(--accent) 18%,transparent)}
-.ribtn{width:34px;height:34px;--r:var(--ri);display:grid;place-items:center;flex:none}
-.ribtn svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-.ribtn[aria-pressed=true]{box-shadow:inset 0 0 0 1.5px var(--accent)}.ribtn[aria-pressed=true] svg{stroke:var(--accent)}
-.rtabs{display:flex;flex-direction:column;gap:6px;flex:none}
-.rtabs button{writing-mode:vertical-rl;padding:8px 5px;font-size:var(--desc);--r:var(--ri);white-space:nowrap}
-.rtabs button[aria-selected=true]{padding:8px 9px;box-shadow:inset 0 0 0 1.5px var(--accent);color:var(--accent)}
-.rtabs button.un:not([aria-selected=true]){background:color-mix(in srgb,var(--accent) 18%,transparent)}
-.ucount{margin-left:auto;align-self:center;font-size:var(--desc)}
-.q{display:block;width:100%;height:44px;border:0;--r:var(--ri);color:#fff;font:inherit;font-size:var(--body);padding:0 14px;margin:-6px 0 14px;outline:none}
-.q:focus{box-shadow:inset 0 0 0 1.5px var(--accent)}
+/* hero */
+.hero{display:grid;grid-template-columns:1fr;gap:32px;align-items:center;padding-block:84px 40px}
+.hero.has-shots{grid-template-columns:1.05fr 1fr}
+.hero h1{font-size:var(--title);line-height:1.05;letter-spacing:-.01em}
+.hero p{max-width:56ch;margin:20px 0 28px}
+.hero .note{margin:12px 0 0;font-size:var(--desc)}
+.hero h1.mark{color:var(--at);font-weight:300;letter-spacing:2px;line-height:1}
+.meta-row{display:flex;gap:48px;margin-top:36px;max-width:56ch}
+.meta-row div{display:flex;flex-direction:column;gap:4px}.meta-row b{font-weight:300;font-size:22px}
+.princ{margin-top:32px}.princ ul{list-style:none;padding:0;margin:12px 0 0;display:flex;flex-wrap:wrap;gap:10px 28px}
+.princ li{display:flex;align-items:center;gap:10px;color:rgba(var(--ink),.65)}.princ li::before{content:"";width:5px;height:5px;background:var(--at)}
+.phones{display:flex;gap:12px;justify-content:center;align-items:flex-start}
+.ph{width:min(48%,240px);border:1px solid #4a4a4e;border-radius:34px;background:#000;padding:14px 7px;overflow:hidden;flex:none}
+.ph img{display:block;width:100%;height:auto;border-radius:6px}
+.phones .ph:nth-child(2){margin-top:44px}
+@media(max-width:480px){.ph{border-radius:24px;padding:9px 5px}}
+@media(max-width:820px){.hero.has-shots{grid-template-columns:1fr}}
+@media(max-width:480px){:root{--title:44px;--section:30px}.hero{padding-block:52px 32px}}
 
-/* apps (AppsScreen): accent letter squares, a row per app */
-.letter{display:flex;align-items:center;margin:18px 0 8px}
-.letter span{width:44px;height:44px;display:grid;place-items:center;border-radius:var(--ri);font-size:24px;font-weight:300;background:var(--accent);color:#000}
-.app{display:flex;align-items:center;gap:12px;padding:10px 12px;margin-bottom:6px;text-decoration:none;font-size:var(--body)}
-.app .ai{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex:none;background:rgba(var(--ink),.1)}
-.app .ai svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* facts */
+.facts{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--cardGap);padding-bottom:96px}
+.fact{padding:12px 14px}
+.fact .h{display:flex;justify-content:space-between;align-items:center;font-size:var(--desc)}
+.fact .h .ic{width:18px;height:18px}
+.fact .v{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.fact .v b{font-size:var(--section);font-weight:300;line-height:1.15}
+.fact .v small{font-size:var(--desc)}
+@media(max-width:560px){.facts{grid-template-columns:1fr}}
 
-/* dashboard (DashboardScreen): 2-wide stat tiles, brightness row, 3-wide settings tiles */
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
-.stat{padding:10px;display:grid;gap:4px}
-.stat .h{display:flex;align-items:center;font-size:var(--desc)}.stat .h svg{margin-left:auto;width:18px;height:18px;stroke:rgba(var(--ink),.7);fill:none;stroke-width:1.7}
-.stat .v{display:flex;align-items:baseline;gap:6px}.stat .v b{font-size:34px;font-weight:300;line-height:1.1}.stat .v small{font-size:var(--desc)}
-.stat .bar{height:4px;border-radius:2px;background:rgba(var(--ink),.12);overflow:hidden;margin-top:6px}.stat .bar i{display:block;height:100%;background:var(--accent)}
-.bright{display:flex;gap:var(--gap);align-items:center;margin:var(--gap) 0}
-.slider{flex:1;height:44px;border-radius:var(--ri);position:relative;overflow:hidden;cursor:pointer;touch-action:none}
-.slider i{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--accent) 75%,transparent)}
-.slider b{position:absolute;top:6px;bottom:6px;width:6px;border-radius:3px;background:#fff;transform:translateX(-50%)}
-.slider svg{position:absolute;left:12px;top:12px;width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;z-index:1}
-.sets{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
-.set{aspect-ratio:1.618;padding:7px 8px;display:flex;flex-direction:column;text-decoration:none;text-align:left}
-.set svg{width:20px;height:20px;stroke:#fff;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.set .l{margin-top:auto;font-size:var(--desc);line-height:1.2}.set .st{font-size:var(--expl)}
-.dim{position:fixed;inset:0;background:#000;pointer-events:none;z-index:6;opacity:0}
+section{padding-bottom:104px}
+.shead{margin-bottom:24px}
+.shead h2{font-size:var(--section);line-height:1.15}
+.shead p{margin:10px 0 0;max-width:58ch}
 
-/* floating nav bar */
-.nav{position:fixed;z-index:5;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 18px);transform:translateX(-50%);display:flex;gap:4px;padding:5px;--r:16px;background:rgba(20,20,22,.85);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
-.nav button{padding:10px 14px;font-size:var(--desc);border-radius:11px;min-height:44px}
-.nav button[aria-current=true]{color:var(--accent);background:rgba(var(--ink),.08)}
-.bar{position:fixed;z-index:4;pointer-events:none;opacity:0;background:var(--accent);filter:blur(6px);border-radius:8px;transition:opacity 150ms}
-.bar.l{left:0;top:15%;bottom:15%;width:6px}.bar.r{right:0;top:15%;bottom:15%;width:6px}.bar.t{top:0;left:15%;right:15%;height:6px}.bar.b{bottom:0;left:15%;right:15%;height:6px}
-@media(max-width:380px){:root{--title:46px}.nav button{padding:10px 10px}}
-@media(prefers-reduced-motion:reduce){:root{--speed:1ms}}
-</style></head><body>
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<symbol id="gear" viewBox="0 0 24 24"><path d="M10.3 2h3.4l.5 2.6a8 8 0 0 1 2 1.1l2.5-.9 1.7 2.9-2 1.8a8 8 0 0 1 0 2.3l2 1.8-1.7 2.9-2.5-.9a8 8 0 0 1-2 1.1l-.5 2.6h-3.4l-.5-2.6a8 8 0 0 1-2-1.1l-2.5.9-1.7-2.9 2-1.8a8 8 0 0 1 0-2.3l-2-1.8 1.7-2.9 2.5.9a8 8 0 0 1 2-1.1zM12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8z"/></symbol>
-</defs></svg>
+/* highlights: a card, then its title and words under it, like the other Robust pages */
+.hl{display:grid;grid-template-columns:repeat(3,1fr);gap:28px var(--cardGap)}
+.hi{min-width:0}
+.hi .card{aspect-ratio:1.25;padding:16px;display:flex;flex-direction:column;justify-content:space-between;overflow:hidden}
+.hi .card .hd{display:flex;align-items:center;gap:8px;font-size:var(--expl);font-weight:600}
+.hi .card .hd .ic{width:18px;height:18px}
+.hi .card .big{font-size:var(--sub);line-height:1.3;max-width:14ch}
+.crop{aspect-ratio:1.25;overflow:hidden;border:1px solid #4a4a4e;border-radius:26px;background:#000;padding:10px 6px 0}
+.crop img{display:block;width:100%;height:auto;border-radius:6px 6px 0 0}
+.hi h3{font-size:var(--sub);line-height:1.3;margin-top:14px}
+.hi p{margin:6px 0 0;font-size:15px;line-height:1.6}
+@media(max-width:900px){.hl{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){.hl{grid-template-columns:1fr}.hi .card{aspect-ratio:1.8}}
 
-<div class="stage" id="stage">
+/* more: two columns of rows with dividers */
+.more{display:grid;grid-template-columns:1fr 1fr;column-gap:40px;margin-top:56px}
+.more div{padding:14px 0;box-shadow:inset 0 1px 0 rgba(var(--ink),.15)}
+.more b{display:block;font-weight:500}
+.more span{font-size:var(--desc)}
+@media(max-width:720px){.more{grid-template-columns:1fr}}
 
-<!-- dashboard, above home -->
-<section class="page" id="dashboard" aria-label="dashboard"><div class="col">
-  <h1>dashboard</h1>
-  <div class="stats">
-    <div class="stat s"><div class="h meta">version<svg viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/></svg></div><div class="v"><b>0.6.2</b><small class="meta">latest</small></div><div class="bar"><i style="width:62%"></i></div></div>
-    <div class="stat s"><div class="h meta">android<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/></svg></div><div class="v"><b>12L</b><small class="meta">and up</small></div><div class="bar"><i style="width:100%"></i></div></div>
-    <div class="stat s"><div class="h meta">trackers<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/></svg></div><div class="v"><b>0</b><small class="meta">none</small></div><div class="bar"><i style="width:0"></i></div></div>
-    <div class="stat s"><div class="h meta">account<svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="v"><b>0</b><small class="meta">not needed</small></div><div class="bar"><i style="width:0"></i></div></div>
+/* personalize: the accent palette from the app; the page follows the choice */
+.pers{padding:28px}
+.pers h2{font-size:var(--section);line-height:1.15}
+.pers>p{margin:10px 0 18px;max-width:60ch}
+.grp{font-size:var(--desc);margin:16px 0 8px}
+.pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:8px 6px}
+.pick button{display:flex;flex-direction:column;align-items:center;gap:6px;background:none;border:0;color:inherit;font:400 var(--expl)/1.2 inherit;cursor:pointer;min-height:44px;padding:4px 0;border-radius:var(--ri)}
+.pick i{width:34px;height:34px;border-radius:var(--ri);display:grid;place-items:center;box-shadow:inset 0 0 0 1px rgba(var(--ink),.16)}
+.pick i svg{width:18px;height:18px;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:0}
+.pick button[aria-pressed=true] i{box-shadow:0 0 0 2px var(--ground),0 0 0 4px rgb(var(--ink))}
+.pick button[aria-pressed=true] i svg{opacity:1}
+.pick button span{color:rgba(var(--ink),.7)}.pick button[aria-pressed=true] span{color:rgb(var(--ink))}
+.seg{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:var(--btnGap);max-width:560px}
+.seg button{min-height:44px;border-radius:var(--ri);border:0;font:500 var(--desc)/1.2 inherit;color:inherit;cursor:pointer;background:rgba(var(--ink),.06);box-shadow:inset 0 0 0 1px rgba(var(--ink),.16)}
+.seg button[aria-pressed=true]{color:var(--at);background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+.try{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:24px;padding-top:20px;box-shadow:inset 0 1px 0 rgba(var(--ink),.15)}
+.tg{display:inline-flex;align-items:center;gap:10px;font-size:var(--desc);min-height:44px}
+.tg b{width:44px;height:26px;border-radius:8px;background:var(--accent);position:relative}
+.tg b::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:6px;background:var(--on)}
+.sl{position:relative;width:160px;height:30px;border-radius:var(--ri);overflow:hidden;background:rgba(var(--ink),.06);box-shadow:inset 0 0 0 1px rgba(var(--ink),.16)}
+.sl i{position:absolute;inset:0 38% 0 0;background:var(--accent)}.sl b{position:absolute;left:62%;top:5px;bottom:5px;width:5px;border-radius:3px;background:rgb(var(--ink));transform:translateX(-50%)}
+.sel{font-size:var(--desc);padding:0 14px;min-height:36px;display:inline-flex;align-items:center;border-radius:var(--ri);color:var(--at,var(--accent));background:color-mix(in srgb,var(--accent) 14%,transparent);box-shadow:inset 0 0 0 1px var(--accent)}
+
+/* screenshots */
+.shots{display:flex;gap:var(--cardGap);overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px}
+.shots .ph{width:auto;scroll-snap-align:start}.shots .ph img{height:min(68vh,560px);width:auto}
+
+/* privacy */
+.priv{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--cardGap)}
+.row{padding:16px;display:flex;flex-direction:column;gap:8px}
+.row b{font-weight:500}
+.row span{font-size:var(--desc);line-height:1.55}
+@media(max-width:800px){.priv{grid-template-columns:1fr}}
+
+/* FAQ */
+.faq{display:grid;gap:var(--cardGap)}
+.faq details{padding:0 16px}
+.faq summary{list-style:none;cursor:pointer;min-height:52px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:500}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"";width:9px;height:9px;border-right:1.7px solid currentColor;border-bottom:1.7px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);transition:transform 280ms var(--dec);flex:none}
+.faq details[open] summary::after{transform:rotate(225deg) translate(-2px,-2px)}
+.faq details p{margin:0 0 16px;font-size:15px;max-width:70ch}
+
+footer{box-shadow:inset 0 1px 0 rgba(var(--ink),.12);padding-block:24px calc(24px + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:flex;flex-wrap:wrap;gap:6px 20px;align-items:center;font-size:var(--desc)}
+footer a{text-decoration:none;min-height:44px;display:flex;align-items:center}
+footer .me{margin-right:auto}
+
+.js .arrive>*{opacity:0;transform:translateY(14px)}
+.js .arrive.in>*{opacity:1;transform:none;transition:opacity 260ms var(--dec),transform 260ms var(--dec)}
+@media(prefers-reduced-motion:reduce){.js .arrive>*{opacity:1;transform:none}.js .arrive.in>*{transition:none}.press,.faq summary::after{transition:none}html{scroll-behavior:auto}}
+</style></head>
+<body>
+
+<header><div class="wrap">
+  <a class="brand press" href="#top" aria-label="RobustUI, top of page"><span class="chip"><i>RUi</i></span><b>RobustUI</b></a>
+  <nav aria-label="main">
+    <a href="#features" class="press">features</a>
+    <a href="#personalize" class="press opt">personalize</a>
+    <a href="#faq" class="press opt">FAQ</a>
+    <a href="/" class="press">Robust</a>
+    <a href="https://github.com/srisurya97/RobustUI-Webpage" class="press">GitHub</a>
+  </nav>
+</div></header>
+
+<main id="top">
+<div class="wrap hero" id="hero">
+  <div>
+    <h1 class="mark">RobustUI</h1>
+    <p>RobustUI is a home screen for Android. Apps and widgets sit in a grid of tiles you arrange yourself, notifications become cards you can act on, and your phone's settings are one swipe away on a dashboard. No account, no ads, no trackers.</p>
+    <div class="btns">
+      <span class="btn surf" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24"><path d="M6 3l13 9-13 9z"/></svg><span>google play<small>coming soon</small></span></span>
+      <a class="btn hc surf press" href="#features">see what's in it</a>
+      <a class="btn surf press" href="/RobustUI-Privacy/">privacy policy</a>
+    </div>
+    <div class="meta-row"><div><span class="meta">version</span><b>0.6.1</b></div><div><span class="meta">built by</span><b>srisurya</b></div></div>
+    <div class="princ"><span class="meta">design principles</span><ul><li>productive</li><li>robust</li><li>creative</li><li>interesting</li></ul></div>
   </div>
-  <div class="bright"><div class="slider s" id="slider" role="slider" aria-label="page brightness" aria-valuemin="20" aria-valuemax="100" aria-valuenow="100" tabindex="0"><i></i><b></b><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/></svg></div></div>
-  <div class="sets">
-    <a class="set s press" href="https://github.com/srisurya97/RobustUI-Webpage"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></svg><span class="l">GitHub</span><span class="st meta">open</span></a>
-    <a class="set s press" href="/RobustUI-Privacy/"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="l">privacy</span><span class="st meta">open</span></a>
-    <a class="set s press" href="https://github.com/srisurya97/RobustUI-Webpage/issues"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></svg><span class="l">report a problem</span><span class="st meta">open</span></a>
-    <div class="set s"><svg viewBox="0 0 24 24"><path d="M6 3l13 9-13 9z"/></svg><span class="l">Google Play</span><span class="st meta">coming soon</span></div>
-    <button class="set s press" data-go="feeds"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg><span class="l">feeds</span><span class="st meta">what's in it</span></button>
-    <button class="set s press" data-go="apps"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span class="l">apps</span><span class="st meta">links</span></button>
-  </div>
-</div></section>
-
-<!-- apps, left of home -->
-<section class="page" id="apps" aria-label="apps"><div class="col">
-  <h1>apps</h1>
-  <div class="letter"><span>g</span></div>
-  <a class="app s press" href="https://github.com/srisurya97/RobustUI-Webpage"><span class="ai"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></svg></span>GitHub</a>
-  <div class="letter"><span>p</span></div>
-  <a class="app s press" href="/RobustUI-Privacy/"><span class="ai"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>privacy policy</a>
-  <div class="letter"><span>r</span></div>
-  <a class="app s press" href="https://github.com/srisurya97/RobustUI-Webpage/issues"><span class="ai"><svg viewBox="0 0 24 24"><path d="M5 21V4h12l-2 4 2 4H5"/></svg></span>report a problem</a>
-  <a class="app s press" href="#home" data-go="home"><span class="ai"><svg viewBox="0 0 24 24"><use href="#gear" style="fill:#fff;stroke:none"/></svg></span>RobustUI</a>
-</div></section>
-
-<!-- home -->
-<section class="page" id="home" aria-label="home"><div class="col">
-  <div class="clock s" aria-label="clock"><canvas id="sky"></canvas><div class="t"><span id="time">9:41</span><small id="ampm">am</small></div><div class="d" id="date">fri, 26 dec</div></div>
-  <div class="grid">
-    <div class="tile s m rui" aria-label="RobustUI"><svg class="gear"><use href="#gear"/></svg><span class="wm">RobustUI</span><span class="chip"><i>RUi</i></span></div>
-    <button class="tile s m press unread" data-go="feeds"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg><span class="lb">feeds</span><span class="n" id="unread">6</span></button>
-    <button class="tile s press" data-go="apps"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="4" width="6" height="6" rx="1.5"/><rect x="14" y="4" width="6" height="6" rx="1.5"/><rect x="4" y="14" width="6" height="6" rx="1.5"/><rect x="14" y="14" width="6" height="6" rx="1.5"/></svg><span class="lb">apps</span></button>
-    <button class="tile s press" data-go="dashboard"><svg class="ic" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0M12 14l4-4"/><path d="M4 19h16"/></svg><span class="lb">dashboard</span></button>
-    <a class="tile s press" href="/RobustUI-Privacy/"><svg class="ic" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="lb">privacy</span></a>
-    <a class="tile s press" href="https://github.com/srisurya97/RobustUI-Webpage"><svg class="ic" viewBox="0 0 24 24"><circle cx="6" cy="6" r="2"/><circle cx="18" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="M6 8v2a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V8M12 12v4"/></svg><span class="lb">GitHub</span></a>
-    <div class="tile s w shot" id="shots" hidden><span class="lb">real screenshots from the app</span></div>
-  </div>
-  <div class="say s"><span class="chip"><i>RUi</i></span><span class="sec">this website is laid out like the launcher. swipe left for feeds, right for apps, down for the dashboard, or use the arrow keys.</span></div>
-</div></section>
-
-<!-- feeds, right of home: the card list beside the persistent right rail -->
-<section class="page" id="feeds" aria-label="feeds"><div class="col fcol">
-  <div class="flist">
-  <h1>feeds</h1>
-  <input class="q s" id="q" type="search" placeholder="search" aria-label="search feeds" hidden>
-  <div class="tabs" role="tablist"><button class="s press" role="tab" data-tab="chats">chats</button><button class="s press" role="tab" data-tab="notes" data-n>notifications 6</button><span class="ucount meta" id="ucount">unread 6</span></div>
-  <div id="chats" hidden><div class="empty hint">no chats currently</div></div>
-  <div id="notes"><div class="run meta" id="ur">unread</div><div class="cards" id="cards"></div><div class="empty hint" id="caught" hidden>you're all caught up</div></div>
-  </div>
-  <aside class="rail" aria-label="feeds rail">
-    <div class="rapps s"><button class="rchip press glow" id="rapp" aria-label="RobustUI, unread"><span class="chip"><i>RUi</i></span></button></div>
-    <button class="ribtn s press" id="rtop" aria-label="go to top" hidden><svg viewBox="0 0 24 24"><path d="M6 14l6-6 6 6M5 5h14"/></svg></button>
-    <button class="ribtn s press" id="rsearch" aria-label="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg></button>
-    <div class="rtabs" role="tablist"><button class="s press" role="tab" data-tab="chats">chats</button><button class="s press" role="tab" data-tab="notes" data-n>notifications 6</button></div>
-  </aside>
-</div></section>
+  <div class="phones" id="heroShots" hidden></div>
 </div>
 
-<div class="dim" id="dim"></div>
-<div class="bar l" id="bl"></div><div class="bar r" id="br"></div><div class="bar t" id="bt"></div><div class="bar b" id="bb"></div>
-<nav class="nav s" aria-label="pages"><button data-go="apps">apps</button><button data-go="home">home</button><button data-go="feeds">feeds</button><button data-go="dashboard">dashboard</button></nav>
+<div class="wrap facts arrive" aria-label="facts">
+  <div class="fact surf"><div class="h meta">android<svg class="ic" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/></svg></div><div class="v"><b>12</b><small class="meta">and up</small></div></div>
+  <div class="fact surf"><div class="h meta">trackers<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/></svg></div><div class="v"><b>0</b><small class="meta">none</small></div></div>
+  <div class="fact surf"><div class="h meta">account<svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></div><div class="v"><b>0</b><small class="meta">not needed</small></div></div>
+</div>
 
-<script>
-(function(){
-const $=id=>document.getElementById(id);
-/* feeds: what's in RobustUI, as RobustUI cards */
-const CARDS=[
- ["home","tiles","Small, medium and wide tiles you drag and resize, with unread counts. Android widgets sit in the grid as tiles, under a clock card. Swipe up to search apps, contacts and files."],
- ["feeds","notifications as cards","Chats and notifications as cards, in their own tabs. Reply, mark read or dismiss on the card. Sort by time or by app. Feeds also opens as a floating window over other apps."],
- ["dashboard","your phone at a glance","Wi-Fi, mobile data, Bluetooth, hotspot, location, torch, airplane mode and more, with storage, memory, battery and network above, and brightness with auto."],
- ["dynamic engine","cards that fit the moment","Apps you usually open at this hour, your next meeting with directions, volume while music plays, a finished download, the torch in a dark room. Each one can be turned off."],
- ["personalize","your look","Frost glass, clear glass, colored or mono surfaces. Accent from your wallpaper, black or white ground, corners, typefaces, sizes and animation speed."],
- ["privacy","stays on the phone","No account, no ads, no trackers. What RobustUI keeps stays on the phone. An optional app lock.",["privacy policy","/RobustUI-Privacy/"]],
-];
-let left=CARDS.length;
-const cards=$('cards');
-CARDS.forEach(c=>{const el=document.createElement('article');el.className='card s';
-  el.innerHTML=`<div class="hd meta"><span class="chip"><i>RUi</i></span><span>RobustUI · ${c[0]}</span><button class="x press" aria-label="dismiss">×</button></div><div class="tt">${c[1]}</div><p class="sec">${c[2]}</p><div class="acts"><button class="btn s press" data-read>mark read</button>${c[3]?`<a class="btn s press" href="${c[3][1]}">${c[3][0]}</a>`:''}</div>`;
-  el.querySelectorAll('.x,[data-read]').forEach(b=>b.onclick=()=>{el.classList.add('gone');setTimeout(()=>{el.remove();left--;count()},280)});
-  cards.appendChild(el)});
-function count(){$('unread').textContent=left||'';document.querySelectorAll('[data-n]').forEach(b=>{b.textContent='notifications'+(left?' '+left:'');b.classList.toggle('un',left>0)});$('ucount').textContent='unread '+left;$('rapp').classList.toggle('glow',left>0);$('rapp').setAttribute('aria-label','RobustUI'+(left?', unread':''));$('caught').hidden=left>0;$('ur').hidden=!left;document.querySelector('.tile[data-go=feeds]').classList.toggle('unread',left>0)}
-let tab='notes';function tabs(){$('rapp').parentElement.hidden=tab!=='notes'||left===0&&false;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===tab));$('chats').hidden=tab!=='chats';$('notes').hidden=tab!=='notes'}
-document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;tabs()});tabs();
+<section id="features" class="wrap" aria-labelledby="fh">
+  <div class="shead"><h2 id="fh">highlights</h2><p>Six of the things you can do. There is much more in RobustUI.</p></div>
+  <div class="hl arrive">
+    <div class="hi" data-shot="home">
+      <div class="card surf"><div class="hd meta"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="18" height="8" rx="2"/></svg>home</div><div class="big">small, medium and wide</div></div>
+      <h3>tiles</h3><p class="sec">Tiles you drag and resize, with unread counts. Android widgets sit in the grid as tiles, under a clock card.</p>
+    </div>
+    <div class="hi" data-shot="feeds">
+      <div class="card surf"><div class="hd meta"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg>feeds</div><div class="big">chats and notifications</div></div>
+      <h3>notifications as cards</h3><p class="sec">Reply, mark read or dismiss on the card. Sort by time or by app. Feeds also opens as a floating window over other apps.</p>
+    </div>
+    <div class="hi" data-shot="dashboard">
+      <div class="card surf"><div class="hd meta"><svg class="ic" viewBox="0 0 24 24"><path d="M4 14a8 8 0 0 1 16 0M12 14l4-4"/><path d="M4 19h16"/></svg>dashboard</div><div class="big">one swipe down</div></div>
+      <h3>your phone at a glance</h3><p class="sec">Wi-Fi, mobile data, Bluetooth, hotspot, location, torch and more, with storage, memory, battery and network, and brightness with auto.</p>
+    </div>
+    <div class="hi" data-shot="search">
+      <div class="card surf"><div class="hd meta"><svg class="ic" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>search</div><div class="big">one swipe up</div></div>
+      <h3>find anything</h3><p class="sec">Apps, contacts, files and folders. A file opens in the right app, or in its folder.</p>
+    </div>
+    <div class="hi" data-shot="dynamic">
+      <div class="card surf"><div class="hd meta"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l2.2 5.8L20 11l-5.8 2.2L12 19l-2.2-5.8L4 11l5.8-2.2z"/></svg>dynamic engine</div><div class="big">cards that fit the moment</div></div>
+      <h3>the right card, now</h3><p class="sec">Apps you usually open at this hour, your next meeting with directions, volume while music plays, a finished download. Each can be turned off.</p>
+    </div>
+    <div class="hi" data-shot="glass">
+      <div class="card surf"><div class="hd meta"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/></svg>personalize</div><div class="big">frost, clear, colored, mono</div></div>
+      <h3>your look</h3><p class="sec">Four surface styles, an accent from your wallpaper, black or white ground, corners, typefaces, sizes and animation speed.</p>
+    </div>
+  </div>
 
+  <div class="more arrive" aria-label="more features">
+    <div><b>floating feeds</b><span class="sec">open feeds over any app, from a tag on the screen's edge</span></div>
+    <div><b>chat cards</b><span class="sec">reply right from the card, messages grouped by sender</span></div>
+    <div><b>event cards</b><span class="sec">directions on the row, and you choose when an event shows up</span></div>
+    <div><b>usually opened</b><span class="sec">up to four apps you open at this time of day</span></div>
+    <div><b>backup &amp; restore</b><span class="sec">your tiles and widgets, put back in place</span></div>
+    <div><b>app lock</b><span class="sec">lock apps, and Android settings opened from the dashboard</span></div>
+    <div><b>checklist &amp; note tiles</b><span class="sec">on home, and kept in backups</span></div>
+    <div><b>scan QR tile</b><span class="sec">the right action for Wi-Fi, links and more</span></div>
+    <div><b>cloned &amp; work apps</b><span class="sec">each one opens, pins, shows and locks on its own</span></div>
+    <div><b>guided tour</b><span class="sec">after setup, and again from settings → additional</span></div>
+  </div>
+</section>
 
-/* rail: app chip filters to that app, search filters by text, go-to-top once scrolled */
-const q=$('q'),fp=$('feeds');let picked=false;
-function filt(){const t=q.value.trim().toLowerCase();[...cards.children].forEach(el=>{el.hidden=!!t&&!el.textContent.toLowerCase().includes(t)})}
-$('rapp').onclick=()=>{picked=!picked;$('rapp').classList.toggle('sel',picked)};
-$('rsearch').onclick=()=>{const open=q.hidden;q.hidden=!open;$('rsearch').setAttribute('aria-pressed',open);if(open){fp.scrollTo({top:0,behavior:'smooth'});q.focus()}else{q.value='';filt()}};
-q.addEventListener('input',filt);q.addEventListener('keydown',e=>e.stopPropagation());
-fp.addEventListener('scroll',()=>{$('rtop').hidden=fp.scrollTop<120},{passive:true});
-$('rtop').onclick=()=>fp.scrollTo({top:0,behavior:'smooth'});
+<section id="personalize" class="wrap" aria-labelledby="pzh">
+  <div class="pers surf">
+    <h2 id="pzh">personalize your RobustUI</h2>
+    <p class="sec">Choose a surface style, a ground and one of the app's 26 accents. This page changes with your choice, as RobustUI does on your phone. By default the app picks the accent from your wallpaper.</p>
+    <div class="grp meta">surface style</div>
+    <div class="seg" id="styles" role="group" aria-label="surface style"><button type="button" data-v="frost">frost glass</button><button type="button" data-v="clear">clear glass</button><button type="button" data-v="colored">colored</button><button type="button" data-v="mono">mono</button></div>
+    <div class="grp meta">ground</div>
+    <div class="seg" id="grounds" role="group" aria-label="ground"><button type="button" data-v="black">black</button><button type="button" data-v="white">white</button></div>
+    <div class="grp meta">accent · vibrant</div><div class="pick" id="vib"></div>
+    <div class="grp meta">accent · neutral</div><div class="pick" id="neu"></div>
+    <div class="try" aria-hidden="true">
+      <span class="btn hc">primary</span>
+      <span class="tg"><b></b>on</span>
+      <span class="sl"><i></i><b></b></span>
+      <span class="sel">selected</span>
+    </div>
+  </div>
+</section>
 
-/* dashboard: the slider really dims this page */
-const sl=$('slider');let val=100;
-function setB(v){val=Math.max(20,Math.min(100,Math.round(v)));const p=(val-20)/80*100;sl.querySelector('i').style.width=p+'%';sl.querySelector('b').style.left=`calc(${p}% ${p<4?'+ 6px':p>96?'- 6px':''})`;$('dim').style.opacity=(100-val)/100*.7;sl.setAttribute('aria-valuenow',val)}
-function fromX(e){const r=sl.getBoundingClientRect();setB(20+(e.clientX-r.left)/r.width*80)}
-sl.addEventListener('pointerdown',e=>{sl.setPointerCapture(e.pointerId);fromX(e);e.stopPropagation()});
-sl.addEventListener('pointermove',e=>{if(sl.hasPointerCapture(e.pointerId))fromX(e)});
-sl.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowUp'){setB(val+5);e.preventDefault();e.stopPropagation()}if(e.key==='ArrowLeft'||e.key==='ArrowDown'){setB(val-5);e.preventDefault();e.stopPropagation()}});
-setB(100);
+<section id="screens" class="wrap" aria-labelledby="sh" hidden>
+  <div class="shead"><h2 id="sh">the screens</h2><p>Redrawn from the app's real screens, with sample names and apps in place of personal ones.</p></div>
+  <div class="shots" id="shots"></div>
+</section>
 
-/* pager */
-const POS={home:[0,0],feeds:[1,0],apps:[-1,0],dashboard:[0,-1]};
-const pages=[...document.querySelectorAll('.page')];let cur='home';
-function layout(dx=0,dy=0,anim=true){const[cx,cy]=POS[cur];
-  pages.forEach(p=>{const[x,y]=POS[p.id];p.style.transition=anim?'':'none';p.style.transform=`translate(calc(${(x-cx)*100}% + ${dx}px), calc(${(y-cy)*100}% + ${dy}px))`;p.inert=p.id!==cur});
-  document.querySelectorAll('.nav button').forEach(b=>b.setAttribute('aria-current',b.dataset.go===cur))}
-function go(id,push=true,anim=true){if(!POS[id])return;cur=id;layout(0,0,anim);if(push){try{history.replaceState(null,'',id==='home'?location.pathname:'#'+id)}catch(e){}}}
-document.addEventListener('click',e=>{const t=e.target.closest('[data-go]');if(!t)return;e.preventDefault();go(t.dataset.go)});
-addEventListener('hashchange',()=>go(location.hash.slice(1)||'home',false));
-addEventListener('keydown',e=>{const[cx,cy]=POS[cur];let t=null;
-  if(e.key==='ArrowLeft')t=cx===1?'home':cx===0&&cy===0?'apps':null;
-  if(e.key==='ArrowRight')t=cx===-1?'home':cx===0&&cy===0?'feeds':null;
-  if(e.key==='ArrowDown')t=cy===-1?'home':null;if(e.key==='ArrowUp'&&cur==='home'&&$('home').scrollTop<4)t='dashboard';
-  if(t){e.preventDefault();go(t)}});
-const TH=100,bars={l:$('bl'),r:$('br'),t:$('bt'),b:$('bb')};let sx,sy,ax=null,dragging=false,pid;
-function target(dx,dy){if(ax==='x'){if(dx<0)return cur==='home'?'feeds':cur==='apps'?'home':null;return cur==='home'?'apps':cur==='feeds'?'home':null}
-  if(ax==='y'){if(dy>0)return cur==='home'&&$('home').scrollTop<4?'dashboard':null;const d=$('dashboard');return cur==='dashboard'&&d.scrollTop+d.clientHeight>=d.scrollHeight-4?'home':null}}
-function showBar(dx,dy){Object.values(bars).forEach(b=>b.style.opacity=0);if(!target(dx,dy))return;const p=Math.min(1,Math.abs(ax==='x'?dx:dy)/TH);
-  const b=ax==='x'?(dx<0?bars.r:bars.l):(dy>0?bars.t:bars.b);b.style.opacity=.15+.7*p}
-$('stage').addEventListener('pointerdown',e=>{if(e.button||e.target.closest('button,a,.slider'))return;sx=e.clientX;sy=e.clientY;ax=null;dragging=true;pid=e.pointerId});
-addEventListener('pointermove',e=>{if(!dragging||e.pointerId!==pid)return;const dx=e.clientX-sx,dy=e.clientY-sy;
-  if(!ax&&Math.hypot(dx,dy)>10){ax=Math.abs(dx)>Math.abs(dy)?'x':'y';if(ax==='y'&&!target(0,dy)){dragging=false;return}}
-  if(!ax)return;const d=target(dx,dy)?1:.25;layout(ax==='x'?dx*d:0,ax==='y'?dy*d:0,false);showBar(dx,dy)});
-function end(e){if(!dragging)return;dragging=false;Object.values(bars).forEach(b=>b.style.opacity=0);if(!ax)return;
-  const dx=e.clientX-sx,dy=e.clientY-sy,t=target(dx,dy);if(t&&Math.abs(ax==='x'?dx:dy)>=TH)go(t);else layout()}
-addEventListener('pointerup',end);addEventListener('pointercancel',end);
-let wacc=0,wt;addEventListener('wheel',e=>{if(Math.abs(e.deltaX)<=Math.abs(e.deltaY))return;wacc+=e.deltaX;clearTimeout(wt);wt=setTimeout(()=>wacc=0,180);
-  if(Math.abs(wacc)>120){ax='x';const t=target(-wacc,0);wacc=0;if(t)go(t)}},{passive:true});
+<section id="privacy" class="wrap" aria-labelledby="ph">
+  <div class="shead"><h2 id="ph">it stays on your phone</h2><p>What RobustUI keeps, your tiles, settings and feeds, stays on the phone. <a class="link" href="/RobustUI-Privacy/">read the privacy policy</a></p></div>
+  <div class="priv arrive">
+    <div class="row surf"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><b>no account</b><span class="sec">Install it and set it as your home screen. Nothing to sign up for.</span></div>
+    <div class="row surf"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M6 18L18 6"/></svg><b>no ads, no trackers</b><span class="sec">No advertising or analytics code in the app.</span></div>
+    <div class="row surf"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4-3 7.5-7 9-4-1.5-7-5-7-9V6z"/></svg><b>asks before it reads</b><span class="sec">Each permission comes with a plain reason first, and you can change it any time in settings → permissions.</span></div>
+  </div>
+</section>
 
-/* clock card: "h:mm", am/pm, "fri, 26 dec"; sun by day, moon and stars by night */
-function tick(){const d=new Date();let h=d.getHours();$('time').textContent=(h%12||12)+':'+String(d.getMinutes()).padStart(2,'0');$('ampm').textContent=h<12?'am':'pm';
-  $('date').textContent=d.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).toLowerCase().replace(/^(\w+)/,'$1,')}
-tick();setInterval(tick,15000);
-const cv=$('sky'),g2=cv.getContext('2d');const stars=Array.from({length:34},()=>[Math.random(),Math.random()*.8,Math.random()*6.28,.6+Math.random()*1.8,.5+Math.random()]);
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function sky(ts){const r=cv.getBoundingClientRect(),dpr=devicePixelRatio||1;if(cv.width!==Math.round(r.width*dpr)){cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr)}
-  const c=g2,w=cv.width,h=cv.height,R=24*dpr,x=w-R-22*dpr,y=R+20*dpr,t=(ts||0)/1000,hr=new Date().getHours(),night=hr<6||hr>=18;c.clearRect(0,0,w,h);
-  if(night){stars.forEach(s=>{const a=(.25+.75*Math.abs(Math.sin(t*s[3]+s[2])))*.9;c.fillStyle=`rgba(255,255,255,${a})`;c.beginPath();c.arc(s[0]*w,s[1]*h,s[4]*dpr,0,6.28);c.fill()});
-    let g=c.createRadialGradient(x,y,0,x,y,R*2);g.addColorStop(0,'rgba(220,226,255,.3)');g.addColorStop(1,'rgba(220,226,255,0)');c.fillStyle=g;c.beginPath();c.arc(x,y,R*2,0,6.28);c.fill();
-    g=c.createRadialGradient(x-R*.35,y-R*.35,R*.1,x,y,R);g.addColorStop(0,'#f4f3ee');g.addColorStop(1,'#a9adb8');c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,6.28);c.fill();
-    c.fillStyle='rgba(120,124,138,.45)';[[-.3,-.2,.22],[.3,.1,.16],[-.05,.4,.13],[.15,-.45,.1]].forEach(([a,b,s])=>{c.beginPath();c.arc(x+a*R,y+b*R,s*R,0,6.28);c.fill()})}
-  else{const br=.5+.5*Math.sin(t*.8);let g=c.createRadialGradient(x,y,R*.6,x,y,R*(3.2+.3*br));g.addColorStop(0,'rgba(255,236,170,.45)');g.addColorStop(1,'rgba(255,236,170,0)');c.fillStyle=g;c.fillRect(0,0,w,h);
-    g=c.createRadialGradient(x-R*.35,y-R*.35,R*.1,x,y,R);g.addColorStop(0,'#fff6c8');g.addColorStop(.6,'#ffc94a');g.addColorStop(1,'#f39a1e');c.fillStyle=g;c.beginPath();c.arc(x,y,R,0,6.28);c.fill()}
-  if(!reduce)requestAnimationFrame(sky)}
-requestAnimationFrame(sky);
+<section id="faq" class="wrap" aria-labelledby="qh">
+  <div class="shead"><h2 id="qh">FAQ</h2></div>
+  <div class="faq">
+    <details class="surf"><summary>which phones does it run on?</summary><p class="sec">Phones with Android 12 or newer.</p></details>
+    <details class="surf"><summary>how do I make it my home screen, or go back?</summary><p class="sec">Open RobustUI and finish setup, or choose it in Android settings → apps → default apps → home app. To go back, choose your old home screen there.</p></details>
+    <details class="surf"><summary>why does it ask for notification access?</summary><p class="sec">Feeds is built from your notifications: RobustUI reads them to group them into cards, unread counts and tile previews. They're kept on your phone only.</p></details>
+    <details class="surf"><summary>why location, for a home screen?</summary><p class="sec">Android only tells apps the name of the Wi-Fi network you're on if they have location access. RobustUI uses it to show that name on the dashboard. Your location isn't stored or sent anywhere.</p></details>
+    <details class="surf"><summary>does it use the internet?</summary><p class="sec">Only for things you ask for: a link tile fetches that page's title and icon, and app search can look up apps on Google Play. There's no account, no ads and no analytics.</p></details>
+    <details class="surf"><summary>where do I report a problem?</summary><p class="sec">Open an issue on <a class="link" href="https://github.com/srisurya97/RobustUI-Webpage/issues">GitHub</a>. Say which phone and Android version you have, and what you saw.</p></details>
+  </div>
+</section>
+</main>
 
-/* real screenshots only (shots/<name>.png); the tile stays hidden until one loads */
-const shots=$('shots');let imgs=[],si=0;
-['home','feeds','apps','dashboard','glass'].forEach(n=>{const im=new Image();im.alt='RobustUI '+n+' screen, real screenshot';im.onload=()=>{shots.hidden=false;shots.appendChild(im);imgs.push(im);if(imgs.length===1)im.classList.add('vis')};im.src='shots/'+n+'.png'});
-setInterval(()=>{if(imgs.length<2)return;imgs[si].classList.remove('vis');si=(si+1)%imgs.length;imgs[si].classList.add('vis')},3200);
+<footer><div class="wrap">
+  <span class="me">Built by srisurya.</span>
+  <a href="/" class="press">Robust</a>
+  <a href="/RobustUI-Privacy/" class="press">privacy policy</a>
+  <a href="https://github.com/srisurya97/RobustUI-Webpage/issues" class="press">report a problem</a>
+</div></footer>
 
-count();go(location.hash.slice(1)||'home',false,false);requestAnimationFrame(()=>pages.forEach(p=>p.style.transition=''));
-})();
-</script>
+<script>{
+document.documentElement.classList.add('js');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* rows arrive as they scroll into view: 35ms apart, capped at 8 */
+const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;
+  [...e.target.children].forEach((c,i)=>c.style.transitionDelay=Math.min(i,7)*35+'ms');e.target.classList.add('in');io.unobserve(e.target)}),{threshold:.1}):null;
+$$('.arrive').forEach(el=>io?io.observe(el):el.classList.add('in'));
+
+/* accents: the app's palette (design language 2.3); on-colour text by luminance over 0.5;
+   the active label falls back to the text colour when the accent reads under 3:1 on black */
+const VIB=[['lime','A6B85C'],['green','6DA85A'],['emerald','3CA47C'],['teal','4BA9A2'],['cyan','57A6CC'],['cobalt','5A7FC0'],['indigo','7A79C8'],['violet','9E77C4'],['pink','DB93BE'],['rose','DE8496'],
+  ['magenta','C26398'],['crimson','B0596A'],['red','D06457'],['orange','E08A57'],['amber','D9A657'],['yellow','CBBF63'],['mint','57C4A0'],['coral','E28873'],['peach','E4A783'],['sky','6FB4DB']];
+const NEU=[['brown','825A2C'],['sage','7B8F5E'],['terracotta','C0604A'],['slate','607D8B'],['sand','B5965A'],['lavender','9F8CB3']];
+const lum=h=>{const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4);return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const on=h=>lum(h)>.5?'#000':'#fff';
+/* colored style: keep the hue, cap chroma at 0.165 and pull lightness 31.5% toward the band
+   (vibrance 0.5): dark ground L 0.52 within 0.32-0.68, light ground L 0.74 within 0.60-0.86 */
+const toLin=v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4,toS=v=>v<=.0031308?12.92*v:1.055*v**(1/2.4)-.055;
+function cond(h,white){let[r,g,b]=[0,2,4].map(i=>toLin(parseInt(h.substr(i,2),16)/255));
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),q=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  let L=.2104542553*l+.793617785*m-.0040720468*q,A=1.9779984951*l-2.428592205*m+.4505937099*q,B=.0259040371*l+.7827717662*m-.808675766*q;
+  const C=Math.min(Math.hypot(A,B),.165),H=Math.atan2(B,A),[t,lo,hi]=white?[.74,.6,.86]:[.52,.32,.68];
+  L=Math.min(hi,Math.max(lo,L+(t-L)*.315));
+  for(let c=C;c>=0;c-=.005){A=c*Math.cos(H);B=c*Math.sin(H);
+    const l2=(L+.3963377774*A+.2158037573*B)**3,m2=(L-.1055613458*A-.0638541728*B)**3,s2=(L-.0894841775*A-1.291485548*B)**3;
+    const rgb=[4.0767416621*l2-3.3077115913*m2+.2309699292*s2,-1.2684380046*l2+2.6097574011*m2-.3413193965*s2,-.0041960863*l2-.7034186147*m2+1.707614701*s2];
+    if(rgb.every(v=>v>=-1e-4&&v<=1+1e-4))return rgb.map(v=>Math.round(Math.min(1,Math.max(0,toS(v)))*255).toString(16).padStart(2,'0')).join('')}
+  return h}
+let cur={accent:'A6B85C',style:'frost',ground:'black'};
+const mk=(box,list)=>list.forEach(([n,h])=>{const b=document.createElement('button');b.type='button';b.dataset.c=h;b.className='press';
+  b.innerHTML=`<i style="background:#${h}"><svg viewBox="0 0 24 24" style="stroke:${on(h)}"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></i><span>${n}</span>`;
+  b.setAttribute('aria-label',n);b.onclick=()=>accent(h,true);box.appendChild(b)});
+mk($('#vib'),VIB);mk($('#neu'),NEU);
+function apply(save){const d=document.documentElement,s=d.style,h=cur.accent,white=cur.ground==='white';
+  d.dataset.style=cur.style;d.dataset.ground=cur.ground;
+  s.setProperty('--accent','#'+h);s.setProperty('--on',on(h));
+  const cr=white?1.05/(lum(h)+.05):(lum(h)+.05)/.05;s.setProperty('--at',cr>=3?'#'+h:(white?'#000':'#fff'));
+  const f=cond(h,white);s.setProperty('--fill','#'+f);s.setProperty('--fillInk',on(f)==='#000'?'0,0,0':'255,255,255');
+  document.querySelector('meta[name=theme-color]').content=white?(cur.style==='mono'?'#F4F4F6':'#ffffff'):'#000000';
+  $$('.pick button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===h));
+  $$('#styles button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.style));
+  $$('#grounds button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===cur.ground));
+  if(save)try{localStorage.setItem('rui-theme',JSON.stringify(cur))}catch(e){}}
+function accent(h,save){cur.accent=h;apply(save)}
+$$('#styles button').forEach(b=>b.onclick=()=>{cur.style=b.dataset.v;apply(true)});
+$$('#grounds button').forEach(b=>b.onclick=()=>{cur.ground=b.dataset.v;apply(true)});
+try{const t=JSON.parse(localStorage.getItem('rui-theme')||'{}');
+  if([...VIB,...NEU].some(a=>a[1]===t.accent))cur.accent=t.accent;
+  if(['frost','clear','colored','mono'].includes(t.style))cur.style=t.style;
+  if(['black','white'].includes(t.ground))cur.ground=t.ground}catch(e){}
+apply(false);
+
+/* real screenshots only (shots/<name>.png): each fills its place once it exists */
+const all=$('#shots'),secS=$('#screens'),hero=$('#heroShots');
+const ALT={home:'RobustUI home screen: clock card and tiles',feeds:'RobustUI feeds: notifications as cards',apps:'RobustUI apps list',dashboard:'RobustUI dashboard: status tiles, brightness and settings tiles',
+  search:'RobustUI search',dynamic:'RobustUI dynamic engine cards',glass:'RobustUI with frost glass over a wallpaper'};
+const frame=im=>{const d=document.createElement('div');d.className='ph';d.appendChild(im);return d};
+['home','feeds','apps','dashboard','search','dynamic','glass'].forEach(n=>{const im=new Image();im.alt=ALT[n]+', redrawn from the app';im.width=720;im.height=1560;
+  im.onload=()=>{secS.hidden=false;all.appendChild(frame(im));
+    const card=$(`[data-shot="${n}"] .card`);if(card){const c=document.createElement('div');c.className='crop';const ci=im.cloneNode();ci.loading='lazy';c.appendChild(ci);card.replaceWith(c)}
+    if((n==='home'||n==='feeds')&&hero.children.length<2){hero.appendChild(frame(im.cloneNode()));hero.hidden=false;$('#hero').classList.add('has-shots')}};
+  im.src='shots/'+n+'.webp'});
+}</script>
 </body></html>
